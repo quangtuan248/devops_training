@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghi chú nhanh</title>
+  <style>
+    body {
+      max-width: 640px;
+      margin: 48px auto;
+      padding: 0 16px;
+      font-family: Arial, sans-serif;
+      color: #202124;
+      background: #f5f7fa;
+    }
+
+    h1 { color: #2457a7; }
+
+    form {
+      display: flex;
+      gap: 8px;
+      margin: 20px 0;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #bbb;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 6px;
+      color: white;
+      background: #2457a7;
+      cursor: pointer;
+    }
+
+    .delete {
+      background: #b42318;
+      margin-left: 12px;
+    }
+
+    li {
+      margin: 10px 0;
+      padding: 12px;
+      background: white;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Ghi chú nhanh</h1>
+  <p>Thêm một ghi chú. Ghi chú được lưu trên trình duyệt này.</p>
+
+  <form id="note-form">
+    <input id="note-input" placeholder="Ví dụ: Học Git hôm nay" required>
+    <button type="submit">Thêm</button>
+  </form>
+
+  <ul id="notes"></ul>
+
+  <script>
+    const form = document.querySelector("#note-form");
+    const input = document.querySelector("#note-input");
+    const notesList = document.querySelector("#notes");
+
+    // Đọc ghi chú đã lưu trong trình duyệt
+    let notes = JSON.parse(localStorage.getItem("notes") || "[]");
+
+    function showNotes() {
+      notesList.replaceChildren();
+
+      notes.forEach((note, index) => {
+        const item = document.createElement("li");
+        item.append(document.createTextNode(note));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Xóa";
+        deleteButton.className = "delete";
+        deleteButton.addEventListener("click", () => {
+          notes.splice(index, 1);
+          saveAndShow();
+        });
+
+        item.append(deleteButton);
+        notesList.append(item);
+      });
+    }
+
+    function saveAndShow() {
+      localStorage.setItem("notes", JSON.stringify(notes));
+      showNotes();
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      notes.push(input.value.trim());
+      input.value = "";
+      saveAndShow();
+    });
+
+    showNotes();
+  </script>
+</body>
+</html>
